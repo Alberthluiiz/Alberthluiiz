@@ -1,0 +1,24 @@
+# Cada lunes vuelve a dibujar las estadísticas del perfil y las guarda en este repositorio.
+name: Actualizar actividad
+on:
+  schedule:
+    - cron: '0 11 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actividad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node generador/actividad.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git add img
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions'
+          git config user.email 'actions@github.com'
+          git commit -m 'Actualizar actividad del perfil'
+          git push
